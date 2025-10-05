@@ -1,0 +1,9 @@
+{
+  "name": "市中心停車場",
+  "updated_at": "2025-08-12T09:30:00Z",
+  "spots": [
+    { "id": 1, "type": "car", "status": "available" },
+    { "id": 2, "type": "car", "status": "occupied" },
+    { "id": 3, "type": "motorcycle", "status": "available" }
+  ]
+} 

@@ -1,0 +1,2 @@
+version with python detector:
+Don't place your backend/server folder into ./apps folder, it will cause server not able to open
