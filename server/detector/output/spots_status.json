@@ -1,0 +1,44 @@
+{
+  "spots": [
+    {
+      "id": 1,
+      "status": "occupied"
+    },
+    {
+      "id": 2,
+      "status": "occupied"
+    },
+    {
+      "id": 3,
+      "status": "occupied"
+    },
+    {
+      "id": 4,
+      "status": "occupied"
+    },
+    {
+      "id": 5,
+      "status": "occupied"
+    },
+    {
+      "id": 6,
+      "status": "occupied"
+    },
+    {
+      "id": 7,
+      "status": "occupied"
+    },
+    {
+      "id": 8,
+      "status": "occupied"
+    },
+    {
+      "id": 9,
+      "status": "occupied"
+    },
+    {
+      "id": 10,
+      "status": "occupied"
+    }
+  ]
+}

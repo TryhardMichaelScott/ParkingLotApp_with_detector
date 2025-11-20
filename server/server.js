@@ -19,34 +19,62 @@ const DATA_FILE = path.join(__dirname, "parkingData.json");
 
 app.use(bodyParser.json());
 
-// 讀取車位資料
+/**
+ * 初始化車位資料
+ */
+function getInitData() {
+  return {
+    spots: Array.from({ length: 10 }, (_, i) => ({
+      id: i + 1,
+      status: "empty",
+    })),
+  };
+}
+
+/**
+ * 讀取或重建車位資料
+ * 若檔案不存在或格式不符（少於10格），自動重建。
+ */
 function loadParkingData() {
+  const initData = getInitData();
+
   if (!fs.existsSync(DATA_FILE)) {
-    const initData = {
-      spots: [
-        { id: 1, status: "empty" },
-        { id: 2, status: "empty" },
-        { id: 3, status: "empty" },
-      ],
-    };
     fs.writeFileSync(DATA_FILE, JSON.stringify(initData, null, 2));
     return initData;
   }
-  return JSON.parse(fs.readFileSync(DATA_FILE, "utf-8"));
+
+  try {
+    const data = JSON.parse(fs.readFileSync(DATA_FILE, "utf-8"));
+    if (!data.spots || data.spots.length !== 10) {
+      fs.writeFileSync(DATA_FILE, JSON.stringify(initData, null, 2));
+      return initData;
+    }
+    return data;
+  } catch (err) {
+    console.error("⚠️ 無法讀取 JSON，重建資料中...");
+    fs.writeFileSync(DATA_FILE, JSON.stringify(initData, null, 2));
+    return initData;
+  }
 }
 
-// 儲存車位資料
+/**
+ * 儲存車位資料
+ */
 function saveParkingData(data) {
   fs.writeFileSync(DATA_FILE, JSON.stringify(data, null, 2));
 }
 
-// API：查詢所有車位
+/**
+ * API：查詢所有車位
+ */
 app.get("/api/spots", (req, res) => {
   const data = loadParkingData();
   res.json(data);
 });
 
-// API：更新車位狀態 (由 detector.py 呼叫)
+/**
+ * API：由 detector.py 更新車位狀態
+ */
 app.post("/api/update", (req, res) => {
   const { id, status } = req.body;
   if (typeof id !== "number" || !["empty", "occupied"].includes(status)) {
@@ -59,26 +87,32 @@ app.post("/api/update", (req, res) => {
     spot.status = status;
     saveParkingData(data);
 
-    // 廣播到前端 (WebSocket)
+    // 廣播更新給所有前端
     io.emit("update", { id, status });
-
     return res.json({ success: true });
   }
   res.status(404).json({ error: "Spot not found" });
 });
 
-// WebSocket 連線
+/**
+ * WebSocket：即時更新
+ */
 io.on("connection", (socket) => {
-  console.log("Client connected");
+  console.log("🔌 Client connected");
 
-  // 初始資料送給新連線的前端
+  // 新連線者立即收到現有資料
   socket.emit("init", loadParkingData());
 
   socket.on("disconnect", () => {
-    console.log("Client disconnected");
+    console.log("❎ Client disconnected");
   });
 });
 
+/**
+ * 啟動 Server
+ */
 server.listen(PORT, "0.0.0.0", () => {
   console.log(`🚀 Server running on http://localhost:${PORT}`);
+  // 每次啟動時，確保資料正確
+  loadParkingData();
 });
