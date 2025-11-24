@@ -25,6 +25,7 @@ In the output, you'll find options to open the app in a
 
 You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
 
+
 ## Get a fresh project
 
 When you're ready, run:
@@ -50,3 +51,27 @@ Join our community of developers creating universal apps.
 - [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
 # ParkingLotApp_with_detector
 # ParkingLotApp_with_detector
+
+
+Version 3 Release Notes:
+
+This version of the parking-lot application introduces full support for region-of-interest (ROI)–based parking space mapping.
+
+Parking space annotation
+Use roi_labeler.py to define and label individual parking spaces within the parking-lot image.(/server/detector/camera_samples to define parking spaces in pictures)
+The generated ROI configuration file will serve as the authoritative layout for detection.
+
+Parking occupancy detection
+Run detector.py to perform real-time parking-spot occupancy analysis based on the labeled ROIs.
+The detector automatically sends the updated status of each spot to the backend server.
+
+System startup
+
+Start the backend server:
+
+node server.js
+
+
+Launch the frontend UI:
+
+npx expo start

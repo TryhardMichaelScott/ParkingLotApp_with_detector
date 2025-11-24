@@ -1,96 +1,76 @@
 import cv2
 import numpy as np
-import os
+import json
 import requests
+import os
 
-# === 路徑設定 ===
-IMAGE_PATH = "./camera_samples/parking_test.jpg"
+IMAGE_PATH = "./camera_samples/parking_rooftop.jpg"
+ROI_JSON = "./parking_rois.json"
 OUTPUT_PATH = "./output/detected_result.jpg"
-SERVER_URL = "http://localhost:4000/api/update"  # 如有需要可改成你的 IP
+SERVER_UPDATE_URL = "http://localhost:4000/api/update"   # ⚠ 換成你的 server IP if not same device
 
 os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
 
-# === 讀取影像 ===
+# Load image
 img = cv2.imread(IMAGE_PATH)
 if img is None:
-  raise FileNotFoundError(f"無法讀取影像：{IMAGE_PATH}")
+    raise FileNotFoundError(f"❌ Cannot load image: {IMAGE_PATH}")
 
-height, width, _ = img.shape
+# Load ROI file
+with open(ROI_JSON, "r", encoding="utf-8") as f:
+    rois = json.load(f)
 
-# === 分割設定：2 排 × 5 格 = 10 格 ===
-rows, cols = 2, 5
-spot_h = height // rows
-spot_w = width // cols
-
-# 轉 HSV 給瀝青檢測用
 hsv_full = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
+gray_full = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+mean_s_all = np.mean(hsv_full[:, :, 1])
+lap_all = cv2.Laplacian(gray_full, cv2.CV_64F).var()
 
-# 瀝青判斷參數（根據你實際圖片調的）
-ASPHALT_S_MAX = 60          # 飽和度小於此值很可能是柏油
-ASPHALT_V_MIN, ASPHALT_V_MAX = 70, 190
-ASPHALT_OCC_TH = 0.7        # asphalt_ratio < 0.7 視為「有車」
+S_TH = mean_s_all * 1.05
+LAP_TH = lap_all * 0.85
 
-print("=== 開始偵測 (只看瀝青比例) ===")
-spot_id = 0
+print("=== 全圖統計 ===")
+print(f"平均飽和度: {mean_s_all:.2f}")
+print(f"平均紋理變化: {lap_all:.2f}")
+print(f"飽和度門檻: {S_TH:.2f}")
+print(f"紋理門檻: {LAP_TH:.2f}\n")
 
-for r in range(rows):
-  for c in range(cols):
-    spot_id += 1
+detected = []
 
-    # 原始格子範圍
-    x1 = c * spot_w
-    y1 = r * spot_h
-    x2 = x1 + spot_w
-    y2 = y1 + spot_h
+for roi in rois:
+    spot_id = roi["id"]
+    pts = roi["points"]
+    mask = np.zeros(img.shape[:2], dtype=np.uint8)
 
-    # 內縮一點，避免太靠近格線邊緣
-    pad = int(min(spot_w, spot_h) * 0.12)
-    ix1 = x1 + pad
-    iy1 = y1 + pad
-    ix2 = x2 - pad
-    iy2 = y2 - pad
+    poly = np.array(pts, dtype=np.int32)
+    cv2.fillPoly(mask, [poly], 255)
 
-    roi_hsv = hsv_full[iy1:iy2, ix1:ix2]
+    roi_pixels = cv2.bitwise_and(img, img, mask=mask)
+    hsv = cv2.cvtColor(roi_pixels, cv2.COLOR_BGR2HSV)
+    gray = cv2.cvtColor(roi_pixels, cv2.COLOR_BGR2GRAY)
 
-    # === 計算瀝青比例 ===
-    s = roi_hsv[:, :, 1]
-    v = roi_hsv[:, :, 2]
+    mean_s = float(np.mean(hsv[:, :, 1][mask == 255]))
+    lap_var = float(cv2.Laplacian(gray, cv2.CV_64F).var())
 
-    asphalt_mask = (
-      (s < ASPHALT_S_MAX) &
-      (v > ASPHALT_V_MIN) &
-      (v < ASPHALT_V_MAX)
-    ).astype(np.uint8)
-
-    asphalt_ratio = float(np.mean(asphalt_mask))  # 0 ~ 1
-
-    # === 根據瀝青比例判斷 ===
-    occupied = asphalt_ratio < ASPHALT_OCC_TH
-
+    occupied = (mean_s > S_TH) or (lap_var > LAP_TH)
     status = "occupied" if occupied else "empty"
+
+    print(f"{spot_id} → S={mean_s:.2f}, L={lap_var:.2f} → {status}")
+
     color = (0, 0, 255) if occupied else (0, 255, 0)
+    cv2.polylines(img, [poly], True, color, 2)
+    cv2.putText(img, spot_id, (pts[0][0], pts[0][1] - 5),
+                cv2.FONT_HERSHEY_SIMPLEX, 0.7, color, 2)
 
-    print(f"格 {spot_id}: 瀝青比例={asphalt_ratio:.2f} -> {status}")
+    detected.append({"id": spot_id, "status": status})
 
-    # 畫在原圖上
-    cv2.rectangle(img, (x1, y1), (x2, y2), color, 2)
-    cv2.putText(
-      img,
-      f"{spot_id}:{status}",
-      (x1 + 5, y1 + 25),
-      cv2.FONT_HERSHEY_SIMPLEX,
-      0.7,
-      color,
-      2,
-    )
-
-    # 把結果丟回 server.js
-    payload = {"id": spot_id, "status": status}
-    try:
-      requests.post(SERVER_URL, json=payload, timeout=1)
-    except Exception as e:
-      print(f"⚠️ 傳送到 server 失敗 (spot {spot_id}): {e}")
-
-# === 輸出結果圖 ===
 cv2.imwrite(OUTPUT_PATH, img)
-print(f"\n偵測完成，結果已輸出到 {OUTPUT_PATH}")
+print(f"\n🖼 偵測圖片輸出: {OUTPUT_PATH}")
+
+for d in detected:
+    try:
+        r = requests.post(SERVER_UPDATE_URL, json=d)
+        print(f"🔄 更新 server: {d['id']} → {d['status']}")
+    except Exception as e:
+        print(f"⚠ 送出 API 失敗: {e}")
+
+print("\n✅ 全部偵測＆同步完成")

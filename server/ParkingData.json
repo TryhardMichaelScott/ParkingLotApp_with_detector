@@ -1,43 +1,211 @@
 {
   "spots": [
     {
-      "id": 1,
-      "status": "empty"
-    },
-    {
-      "id": 2,
+      "id": "A1",
       "status": "occupied"
     },
     {
-      "id": 3,
+      "id": "A2",
       "status": "empty"
     },
     {
-      "id": 4,
+      "id": "A3",
       "status": "empty"
     },
     {
-      "id": 5,
+      "id": "A4",
       "status": "empty"
     },
     {
-      "id": 6,
-      "status": "empty"
-    },
-    {
-      "id": 7,
-      "status": "empty"
-    },
-    {
-      "id": 8,
-      "status": "empty"
-    },
-    {
-      "id": 9,
+      "id": "A5",
       "status": "occupied"
     },
     {
-      "id": 10,
+      "id": "A6",
+      "status": "occupied"
+    },
+    {
+      "id": "A7",
+      "status": "occupied"
+    },
+    {
+      "id": "A8",
+      "status": "empty"
+    },
+    {
+      "id": "A9",
+      "status": "empty"
+    },
+    {
+      "id": "A10",
+      "status": "empty"
+    },
+    {
+      "id": "A11",
+      "status": "occupied"
+    },
+    {
+      "id": "A12",
+      "status": "occupied"
+    },
+    {
+      "id": "A13",
+      "status": "empty"
+    },
+    {
+      "id": "A14",
+      "status": "occupied"
+    },
+    {
+      "id": "A15",
+      "status": "empty"
+    },
+    {
+      "id": "A16",
+      "status": "occupied"
+    },
+    {
+      "id": "A17",
+      "status": "empty"
+    },
+    {
+      "id": "A18",
+      "status": "occupied"
+    },
+    {
+      "id": "A19",
+      "status": "empty"
+    },
+    {
+      "id": "B1",
+      "status": "empty"
+    },
+    {
+      "id": "B2",
+      "status": "empty"
+    },
+    {
+      "id": "B3",
+      "status": "occupied"
+    },
+    {
+      "id": "B4",
+      "status": "occupied"
+    },
+    {
+      "id": "B5",
+      "status": "empty"
+    },
+    {
+      "id": "B6",
+      "status": "empty"
+    },
+    {
+      "id": "B7",
+      "status": "occupied"
+    },
+    {
+      "id": "B8",
+      "status": "empty"
+    },
+    {
+      "id": "B9",
+      "status": "occupied"
+    },
+    {
+      "id": "B10",
+      "status": "empty"
+    },
+    {
+      "id": "B11",
+      "status": "empty"
+    },
+    {
+      "id": "B12",
+      "status": "occupied"
+    },
+    {
+      "id": "B13",
+      "status": "occupied"
+    },
+    {
+      "id": "B14",
+      "status": "occupied"
+    },
+    {
+      "id": "B15",
+      "status": "empty"
+    },
+    {
+      "id": "B16",
+      "status": "occupied"
+    },
+    {
+      "id": "B17",
+      "status": "empty"
+    },
+    {
+      "id": "C1",
+      "status": "occupied"
+    },
+    {
+      "id": "C2",
+      "status": "occupied"
+    },
+    {
+      "id": "C3",
+      "status": "empty"
+    },
+    {
+      "id": "C4",
+      "status": "occupied"
+    },
+    {
+      "id": "C5",
+      "status": "empty"
+    },
+    {
+      "id": "C6",
+      "status": "empty"
+    },
+    {
+      "id": "C7",
+      "status": "empty"
+    },
+    {
+      "id": "C8",
+      "status": "empty"
+    },
+    {
+      "id": "C9",
+      "status": "occupied"
+    },
+    {
+      "id": "C10",
+      "status": "empty"
+    },
+    {
+      "id": "C11",
+      "status": "empty"
+    },
+    {
+      "id": "C12",
+      "status": "occupied"
+    },
+    {
+      "id": "C13",
+      "status": "empty"
+    },
+    {
+      "id": "C14",
+      "status": "occupied"
+    },
+    {
+      "id": "C15",
+      "status": "empty"
+    },
+    {
+      "id": "C16",
       "status": "empty"
     }
   ]
