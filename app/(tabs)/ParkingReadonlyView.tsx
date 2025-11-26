@@ -3,7 +3,6 @@ import { Spot } from "@/types/Spot";
 import React, { useEffect, useMemo, useState } from "react";
 import {
   Modal,
-  Platform,
   ScrollView,
   StyleSheet,
   Text,
@@ -13,25 +12,12 @@ import {
 import io, { Socket } from "socket.io-client";
 import ParkingGridRow from "../../components/ParkingGridRow";
 
-const RENDER_URL = "https://parkinglotapp-with-detector-server.onrender.com"; // ← 換成你的 Render 網址
-const LOCAL_URL = "http://localhost:4000";                  // 用於本地測試
-
-const getServerURL = () => {
-  // Web 版本永遠用 Render URL
-  if (Platform.OS === "web") return RENDER_URL;
-
-  // 手機（Android / iOS）判斷
-  // 如果你想用本地測試 → 用 LOCAL_URL
-  // 如果要給外國用家使用 → 直接換成 RENDER_URL
-  return RENDER_URL;
-};
-
+// 🌍 Render URL（不要尾巴 /）
+const SERVER_URL = "https://parkinglotapp-with-detector-server.onrender.com";
 
 type Zone = "A" | "B" | "C";
 
-// 💰 每小時費率（例如 40 元 / 小時）
 const RATE_PER_HOUR = 40;
-// 計費單位（分鐘），例如 30 分鐘一跳
 const BILLING_UNIT_MINUTES = 30;
 
 export default function ParkingReadonlyView() {
@@ -39,28 +25,37 @@ export default function ParkingReadonlyView() {
   const [selectedSpot, setSelectedSpot] = useState<Spot | null>(null);
   const [selectedZone, setSelectedZone] = useState<Zone | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [now, setNow] = useState(() => Date.now());
+  const [now, setNow] = useState(Date.now());
 
-  // 每 30 秒刷新一次「現在時間」，讓費用 & 時間會動
+  // 定時刷新時間，讓停車時間 & 費用動態更新
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 30_000);
     return () => clearInterval(t);
   }, []);
 
-  // 連線 socket 取得即時車位資料
+  // WebSocket 即時更新
   useEffect(() => {
-    const socket: Socket = io(getServerURL(), { transports: ["websocket"] });
+    console.log("🔗 Connecting to:", SERVER_URL);
+
+    const socket: Socket = io(SERVER_URL, {
+      transports: ["websocket", "polling"], // 避免 Web 無法使用 WebSocket
+      reconnection: true,
+    });
+
+    socket.on("connect_error", (err) =>
+      console.warn("⚠️ WebSocket connect error:", err.message)
+    );
 
     socket.on("init", (data: { spots: Spot[] }) => {
       setSpots(data.spots || []);
     });
 
-    socket.on("update", (u: Spot) => {
+    socket.on("update", (spot: Spot) => {
       setSpots((prev) => {
-        const exists = prev.some((s) => s.id === u.id);
+        const exists = prev.some((s) => s.id === spot.id);
         return exists
-          ? prev.map((s) => (s.id === u.id ? u : s))
-          : [...prev, u];
+          ? prev.map((s) => (s.id === spot.id ? spot : s))
+          : [...prev, spot];
       });
     });
 
@@ -69,7 +64,7 @@ export default function ParkingReadonlyView() {
     }
   }, []);
 
-  // ---- 分區 ----
+  // 分區
   const areas: Record<Zone, Spot[]> = {
     A: spots.filter((s) => s.id.startsWith("A")),
     B: spots.filter((s) => s.id.startsWith("B")),
@@ -79,18 +74,17 @@ export default function ParkingReadonlyView() {
   const countEmpty = (arr: Spot[]) =>
     arr.filter((s) => s.status === "empty").length;
 
-  // ⭐ 預設顯示：空位最多的區，如果同分，取字母最前的
-  const recommendedZone: Zone | null = useMemo(() => {
-    const zoneList: Zone[] = ["A", "B", "C"];
-    const empties = zoneList.map((z) => countEmpty(areas[z]));
-    const maxEmpty = Math.max(...empties);
+  // 推薦區域：空位最多，同分時優先字母順序
+  const recommendedZone = useMemo<Zone | null>(() => {
+    const zones: Zone[] = ["A", "B", "C"];
+    if (!spots.length) return null;
 
-    const tied = zoneList.filter((z) => countEmpty(areas[z]) === maxEmpty);
-    if (tied.length === 0) return null;
-    return tied.sort()[0]; // A > B > C
+    const maxEmpty = Math.max(...zones.map((z) => countEmpty(areas[z])));
+    const tied = zones.filter((z) => countEmpty(areas[z]) === maxEmpty);
+
+    return tied.length ? tied.sort()[0] : null;
   }, [spots]);
 
-  // 若還沒選區，就用推薦區做為預設顯示
   useEffect(() => {
     if (!selectedZone && recommendedZone) {
       setSelectedZone(recommendedZone);
@@ -100,39 +94,24 @@ export default function ParkingReadonlyView() {
   const zone = selectedZone ?? recommendedZone;
   const zoneSpots = zone ? areas[zone] : [];
 
-  // 🧮 計算單一車位「已停多久 & 費用」
-  const getDurationAndFee = (spot: Spot | null) => {
-    if (!spot || spot.status !== "occupied" || !spot.occupiedSince) {
-      return null;
-    }
+  // 計算費用
+  const getSpotFee = (spot: Spot | null) => {
+    if (!spot || spot.status !== "occupied" || !spot.occupiedSince) return null;
 
-    const startMs = new Date(spot.occupiedSince).getTime();
-    if (Number.isNaN(startMs)) return null;
-
-    const diffMs = now - startMs;
-    if (diffMs <= 0) return { minutes: 0, hours: 0, fee: 0 };
-
-    const minutes = Math.floor(diffMs / 60_000);
-    const hours = minutes / 60;
-
-    // 計費：每 30 分鐘一單位，未滿進位
+    const start = new Date(spot.occupiedSince).getTime();
+    const minutes = Math.floor((now - start) / 60000);
     const units = Math.ceil(minutes / BILLING_UNIT_MINUTES);
     const feePerUnit = (RATE_PER_HOUR * BILLING_UNIT_MINUTES) / 60;
     const fee = units * feePerUnit;
 
-    const displayHours = Math.floor(minutes / 60);
-    const displayMinutes = minutes % 60;
-
     return {
-      minutes,
-      hours,
-      displayHours,
-      displayMinutes,
+      hours: Math.floor(minutes / 60),
+      minutes: minutes % 60,
       fee,
     };
   };
 
-  const spotBilling = getDurationAndFee(selectedSpot);
+  const billing = getSpotFee(selectedSpot);
 
   return (
     <ScrollView style={styles.container}>
@@ -167,49 +146,35 @@ export default function ParkingReadonlyView() {
         </View>
       )}
 
-      {/* 單一區車位格顯示 */}
+      {/* 車位格子 */}
       {zone && (
         <>
           <Text style={styles.sectionTitle}>
             {zone} 區 — 空位 {countEmpty(areas[zone])} / {areas[zone].length}
           </Text>
-
-          <ParkingGridRow
-            spots={zoneSpots}
-            onSpotPress={(spot) => setSelectedSpot(spot)}
-          />
+          <ParkingGridRow spots={zoneSpots} onSpotPress={setSelectedSpot} />
         </>
       )}
 
-      {/* 車位資訊 + 佔用時間 + 費用 */}
+      {/* 車位詳情 */}
       <Modal visible={!!selectedSpot} transparent animationType="slide">
         <View style={styles.modalBg}>
           <View style={styles.modalBox}>
             <Text style={styles.modalTitle}>車位資訊</Text>
             <Text style={styles.modalText}>車位：{selectedSpot?.id}</Text>
             <Text style={styles.modalText}>
-              狀態：
-              {selectedSpot?.status === "occupied" ? "佔用中" : "空位"}
+              狀態：{selectedSpot?.status === "occupied" ? "佔用中" : "空位"}
             </Text>
 
-            {spotBilling ? (
+            {billing && (
               <>
                 <Text style={styles.modalText}>
-                  已停時間：{spotBilling.displayHours} 小時{" "}
-                  {spotBilling.displayMinutes} 分鐘
+                  已停時間：{billing.hours} 小時 {billing.minutes} 分鐘
                 </Text>
                 <Text style={styles.modalText}>
-                  目前費用（暫算）：約 NT$ {spotBilling.fee.toFixed(0)} 元
-                </Text>
-                <Text style={styles.hintText}>
-                  （以每 {BILLING_UNIT_MINUTES} 分鐘一計費單位，{RATE_PER_HOUR}
-                  元/小時計算）
+                  目前費用：NT$ {billing.fee.toFixed(0)}
                 </Text>
               </>
-            ) : (
-              selectedSpot?.status === "occupied" && (
-                <Text style={styles.modalText}>暫無足夠時間資料計算費用</Text>
-              )
             )}
 
             <TouchableOpacity
@@ -231,14 +196,14 @@ const styles = StyleSheet.create({
     fontSize: 28,
     fontWeight: "bold",
     textAlign: "center",
-    marginBottom: 20,
+    marginBottom: 18,
   },
   menuButton: {
-    backgroundColor: "#EEEEEE",
+    backgroundColor: "#EEE",
     padding: 12,
     borderRadius: 10,
     alignItems: "center",
-    marginBottom: 10,
+    marginBottom: 8,
   },
   menuButtonText: { fontSize: 18, fontWeight: "bold" },
   menuBox: {
@@ -246,17 +211,12 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     borderWidth: 1,
     borderColor: "#CCC",
-    marginBottom: 18,
+    marginBottom: 16,
     overflow: "hidden",
   },
   menuItem: { padding: 12, borderBottomWidth: 1, borderColor: "#EEE" },
   menuItemText: { fontSize: 18 },
-  sectionTitle: {
-    fontSize: 22,
-    fontWeight: "bold",
-    marginBottom: 16,
-    marginTop: 12,
-  },
+  sectionTitle: { fontSize: 22, fontWeight: "bold", marginVertical: 14 },
   modalBg: {
     flex: 1,
     backgroundColor: "rgba(0,0,0,0.45)",
@@ -266,22 +226,16 @@ const styles = StyleSheet.create({
   modalBox: {
     width: "80%",
     backgroundColor: "#fff",
-    padding: 22,
+    padding: 24,
     borderRadius: 12,
     alignItems: "center",
   },
   modalTitle: { fontSize: 22, fontWeight: "bold", marginBottom: 12 },
-  modalText: { fontSize: 18, marginBottom: 8 },
-  hintText: {
-    fontSize: 12,
-    color: "#666",
-    textAlign: "center",
-    marginBottom: 8,
-  },
+  modalText: { fontSize: 18, marginBottom: 6 },
   closeBtn: {
     backgroundColor: "#007AFF",
-    paddingHorizontal: 18,
     paddingVertical: 10,
+    paddingHorizontal: 18,
     borderRadius: 8,
     marginTop: 12,
   },

@@ -5,20 +5,31 @@ const http = require("http");
 const { Server } = require("socket.io");
 const bodyParser = require("body-parser");
 const path = require("path");
+const cors = require("cors");
 
 const app = express();
 const server = http.createServer(app);
-const io = new Server(server, { cors: { origin: "*" } });
+const io = new Server(server, {
+  cors: { origin: "*" }, // 給 Socket.IO 用
+});
 
-const PORT = 4000;
+// ⭐ Render 會用 process.env.PORT，沒值才用 4000（本機）
+const PORT = process.env.PORT || 4000;
+
 const DATA_FILE = path.join(__dirname, "parkingData.json");
 const LOG_FILE = path.join(__dirname, "parkingHistory.json");
 
-// 💰 計費參數（自行調整）
-const RATE_PER_HOUR = 40; // 40 元 / 小時
-const BILLING_UNIT_MIN = 30; // 每 30 分鐘一單位
+// 💰 計費參數（可自行調整）
+const RATE_PER_HOUR = 40;      // 40 元 / 小時
+const BILLING_UNIT_MIN = 30;   // 每 30 分鐘一單位
 
 app.use(bodyParser.json());
+app.use(cors()); // 給 REST API 用（web 版也能直接打）
+
+// Simple health check，給 Render 判斷服務是否存活
+app.get("/", (req, res) => {
+  res.send("Parking lot server is running");
+});
 
 /** 初始化 52 格 **/
 function getInitData() {
@@ -36,28 +47,29 @@ function getInitData() {
   return { spots };
 }
 
-function load(dataFile, fallback) {
-  if (!fs.existsSync(dataFile)) {
-    fs.writeFileSync(dataFile, JSON.stringify(fallback, null, 2));
+// 共用讀寫 helper
+function load(filePath, fallback) {
+  if (!fs.existsSync(filePath)) {
+    fs.writeFileSync(filePath, JSON.stringify(fallback, null, 2));
     return fallback;
   }
   try {
-    return JSON.parse(fs.readFileSync(dataFile, "utf-8"));
+    return JSON.parse(fs.readFileSync(filePath, "utf-8"));
   } catch {
-    fs.writeFileSync(dataFile, JSON.stringify(fallback, null, 2));
+    fs.writeFileSync(filePath, JSON.stringify(fallback, null, 2));
     return fallback;
   }
 }
 
 const loadParkingData = () => load(DATA_FILE, getInitData());
-const saveParkingData = (d) =>
-  fs.writeFileSync(DATA_FILE, JSON.stringify(d, null, 2));
+const saveParkingData = (data) =>
+  fs.writeFileSync(DATA_FILE, JSON.stringify(data, null, 2));
 
 const loadLogs = () => load(LOG_FILE, []);
-const saveLogs = (d) =>
-  fs.writeFileSync(LOG_FILE, JSON.stringify(d, null, 2));
+const saveLogs = (logs) =>
+  fs.writeFileSync(LOG_FILE, JSON.stringify(logs, null, 2));
 
-/** 計費邏輯（後端計算） */
+/** 後端計費邏輯 */
 function calculateFee(startISO, endISO) {
   const start = new Date(startISO).getTime();
   const end = new Date(endISO).getTime();
@@ -73,22 +85,26 @@ function calculateFee(startISO, endISO) {
   };
 }
 
-/** API 查詢 */
+/** API：查詢目前所有車位狀態 */
 app.get("/api/spots", (req, res) => {
   res.json(loadParkingData());
 });
 
-/** API 查詢歷史紀錄 */
+/** API：查詢歷史紀錄（每一車次進出時間 & 費用） */
 app.get("/api/history", (req, res) => {
   res.json(loadLogs());
 });
 
 /**
- * detector.py 呼叫
+ * API：detector.py 更新單一車位
  * body: { id: "A1", status: "empty" | "occupied" }
  */
 app.post("/api/update", (req, res) => {
   const { id, status } = req.body;
+  if (!id || !["empty", "occupied"].includes(status)) {
+    return res.status(400).json({ error: "Invalid payload" });
+  }
+
   const data = loadParkingData();
   const logs = loadLogs();
 
@@ -102,10 +118,10 @@ app.post("/api/update", (req, res) => {
   spot.status = status;
 
   if (prevStatus !== "occupied" && status === "occupied") {
-    // 🚗 車子停入 → 記錄進入時間
+    // 🚗 車子剛停入 → 記下開始時間
     spot.occupiedSince = now;
   } else if (prevStatus === "occupied" && status === "empty") {
-    // 🚪 車子離開 → 計算費用並寫 log
+    // 🚪 車子離場 → 計算費用並寫入歷史
     if (spot.occupiedSince) {
       const result = calculateFee(spot.occupiedSince, now);
       logs.push({
@@ -122,16 +138,21 @@ app.post("/api/update", (req, res) => {
 
   saveParkingData(data);
 
+  // 即時推播給前端
   io.emit("update", spot);
   res.json({ success: true });
 });
 
-/** WebSocket */
+/** WebSocket：前端即時連線 */
 io.on("connection", (socket) => {
+  console.log("🔌 Client connected");
   socket.emit("init", loadParkingData());
-  socket.on("disconnect", () => {});
+
+  socket.on("disconnect", () => {
+    console.log("❎ Client disconnected");
+  });
 });
 
 server.listen(PORT, "0.0.0.0", () =>
-  console.log(`🚀 Server running http://localhost:${PORT}`)
+  console.log(`🚀 Server running on port ${PORT}`)
 );
