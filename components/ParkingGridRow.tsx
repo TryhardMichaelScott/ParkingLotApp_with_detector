@@ -1,20 +1,27 @@
 import { Spot } from "@/types/Spot";
 import React from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
-export default function ParkingGridRow({ spots }: { spots: Spot[] }) {
+export default function ParkingGridRow({
+  spots,
+  onSpotPress,
+}: {
+  spots: Spot[];
+  onSpotPress: (spot: Spot) => void;
+}) {
   return (
     <View style={styles.row}>
       {spots.map((spot) => (
-        <View
+        <TouchableOpacity
           key={spot.id}
           style={[
             styles.spot,
             spot.status === "occupied" ? styles.occupied : styles.empty,
           ]}
+          onPress={() => onSpotPress(spot)}
         >
           <Text style={styles.spotText}>{spot.id}</Text>
-        </View>
+        </TouchableOpacity>
       ))}
     </View>
   );
@@ -24,23 +31,22 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: "row",
     flexWrap: "wrap",
-    gap: 8,
+    gap: 10,
     marginBottom: 10,
   },
   spot: {
     width: 70,
-    height: 100,
+    height: 95,
     borderRadius: 8,
     alignItems: "center",
     justifyContent: "center",
   },
-  empty: {
-    backgroundColor: "#b2fab4", // green
-  },
-  occupied: {
-    backgroundColor: "#ff8a80", // red
-  },
+  empty: { backgroundColor: "#b2fab4" }, // green
+  occupied: { backgroundColor: "#ff8a80" }, // red
   spotText: {
     fontWeight: "bold",
+    color: "#222",
+    fontSize: 16,
   },
 });
+

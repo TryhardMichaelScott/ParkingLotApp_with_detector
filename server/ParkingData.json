@@ -2,211 +2,263 @@
   "spots": [
     {
       "id": "A1",
-      "status": "occupied"
+      "status": "occupied",
+      "occupiedSince": "2025-11-26T08:15:08.011Z"
     },
     {
       "id": "A2",
-      "status": "empty"
+      "status": "empty",
+      "occupiedSince": null
     },
     {
       "id": "A3",
-      "status": "empty"
+      "status": "empty",
+      "occupiedSince": null
     },
     {
       "id": "A4",
-      "status": "empty"
+      "status": "empty",
+      "occupiedSince": null
     },
     {
       "id": "A5",
-      "status": "occupied"
+      "status": "occupied",
+      "occupiedSince": "2025-11-26T08:15:16.207Z"
     },
     {
       "id": "A6",
-      "status": "occupied"
+      "status": "occupied",
+      "occupiedSince": "2025-11-26T08:15:18.244Z"
     },
     {
       "id": "A7",
-      "status": "occupied"
+      "status": "occupied",
+      "occupiedSince": "2025-11-26T08:15:20.297Z"
     },
     {
       "id": "A8",
-      "status": "empty"
+      "status": "empty",
+      "occupiedSince": null
     },
     {
       "id": "A9",
-      "status": "empty"
+      "status": "empty",
+      "occupiedSince": null
     },
     {
       "id": "A10",
-      "status": "empty"
+      "status": "empty",
+      "occupiedSince": null
     },
     {
       "id": "A11",
-      "status": "occupied"
+      "status": "occupied",
+      "occupiedSince": "2025-11-26T08:15:28.510Z"
     },
     {
       "id": "A12",
-      "status": "occupied"
+      "status": "occupied",
+      "occupiedSince": "2025-11-26T08:15:30.564Z"
     },
     {
       "id": "A13",
-      "status": "empty"
+      "status": "empty",
+      "occupiedSince": null
     },
     {
       "id": "A14",
-      "status": "occupied"
+      "status": "occupied",
+      "occupiedSince": "2025-11-26T08:15:34.653Z"
     },
     {
       "id": "A15",
-      "status": "empty"
+      "status": "empty",
+      "occupiedSince": null
     },
     {
       "id": "A16",
-      "status": "occupied"
+      "status": "occupied",
+      "occupiedSince": "2025-11-26T08:15:38.731Z"
     },
     {
       "id": "A17",
-      "status": "empty"
+      "status": "empty",
+      "occupiedSince": null
     },
     {
       "id": "A18",
-      "status": "occupied"
+      "status": "occupied",
+      "occupiedSince": "2025-11-26T08:15:42.847Z"
     },
     {
       "id": "A19",
-      "status": "empty"
+      "status": "empty",
+      "occupiedSince": null
     },
     {
       "id": "B1",
-      "status": "empty"
+      "status": "empty",
+      "occupiedSince": null
     },
     {
       "id": "B2",
-      "status": "empty"
+      "status": "empty",
+      "occupiedSince": null
     },
     {
       "id": "B3",
-      "status": "occupied"
+      "status": "occupied",
+      "occupiedSince": "2025-11-26T08:15:51.050Z"
     },
     {
       "id": "B4",
-      "status": "occupied"
+      "status": "occupied",
+      "occupiedSince": "2025-11-26T08:15:53.102Z"
     },
     {
       "id": "B5",
-      "status": "empty"
+      "status": "empty",
+      "occupiedSince": null
     },
     {
       "id": "B6",
-      "status": "empty"
+      "status": "empty",
+      "occupiedSince": null
     },
     {
       "id": "B7",
-      "status": "occupied"
+      "status": "occupied",
+      "occupiedSince": "2025-11-26T08:15:59.213Z"
     },
     {
       "id": "B8",
-      "status": "empty"
+      "status": "empty",
+      "occupiedSince": null
     },
     {
       "id": "B9",
-      "status": "occupied"
+      "status": "occupied",
+      "occupiedSince": "2025-11-26T08:16:03.317Z"
     },
     {
       "id": "B10",
-      "status": "empty"
+      "status": "empty",
+      "occupiedSince": null
     },
     {
       "id": "B11",
-      "status": "empty"
+      "status": "empty",
+      "occupiedSince": null
     },
     {
       "id": "B12",
-      "status": "occupied"
+      "status": "occupied",
+      "occupiedSince": "2025-11-26T08:16:09.476Z"
     },
     {
       "id": "B13",
-      "status": "occupied"
+      "status": "occupied",
+      "occupiedSince": "2025-11-26T08:16:11.512Z"
     },
     {
       "id": "B14",
-      "status": "occupied"
+      "status": "occupied",
+      "occupiedSince": "2025-11-26T08:16:13.561Z"
     },
     {
       "id": "B15",
-      "status": "empty"
+      "status": "empty",
+      "occupiedSince": null
     },
     {
       "id": "B16",
-      "status": "occupied"
+      "status": "occupied",
+      "occupiedSince": "2025-11-26T08:16:17.666Z"
     },
     {
       "id": "B17",
-      "status": "empty"
+      "status": "empty",
+      "occupiedSince": null
     },
     {
       "id": "C1",
-      "status": "occupied"
+      "status": "occupied",
+      "occupiedSince": "2025-11-26T08:16:19.719Z"
     },
     {
       "id": "C2",
-      "status": "occupied"
+      "status": "occupied",
+      "occupiedSince": "2025-11-26T08:16:21.772Z"
     },
     {
       "id": "C3",
-      "status": "empty"
+      "status": "empty",
+      "occupiedSince": null
     },
     {
       "id": "C4",
-      "status": "occupied"
+      "status": "occupied",
+      "occupiedSince": "2025-11-26T08:16:25.855Z"
     },
     {
       "id": "C5",
-      "status": "empty"
+      "status": "empty",
+      "occupiedSince": null
     },
     {
       "id": "C6",
-      "status": "empty"
+      "status": "empty",
+      "occupiedSince": null
     },
     {
       "id": "C7",
-      "status": "empty"
+      "status": "empty",
+      "occupiedSince": null
     },
     {
       "id": "C8",
-      "status": "empty"
+      "status": "empty",
+      "occupiedSince": null
     },
     {
       "id": "C9",
-      "status": "occupied"
+      "status": "occupied",
+      "occupiedSince": "2025-11-26T08:16:36.066Z"
     },
     {
       "id": "C10",
-      "status": "empty"
+      "status": "empty",
+      "occupiedSince": null
     },
     {
       "id": "C11",
-      "status": "empty"
+      "status": "empty",
+      "occupiedSince": null
     },
     {
       "id": "C12",
-      "status": "occupied"
+      "status": "occupied",
+      "occupiedSince": "2025-11-26T08:16:42.224Z"
     },
     {
       "id": "C13",
-      "status": "empty"
+      "status": "empty",
+      "occupiedSince": null
     },
     {
       "id": "C14",
-      "status": "occupied"
+      "status": "occupied",
+      "occupiedSince": "2025-11-26T08:16:46.313Z"
     },
     {
       "id": "C15",
-      "status": "empty"
+      "status": "empty",
+      "occupiedSince": null
     },
     {
       "id": "C16",
-      "status": "empty"
+      "status": "empty",
+      "occupiedSince": null
     }
   ]
 }
