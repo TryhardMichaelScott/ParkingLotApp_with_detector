@@ -13,8 +13,19 @@ import {
 import io, { Socket } from "socket.io-client";
 import ParkingGridRow from "../../components/ParkingGridRow";
 
-const getServerURL = () =>
-  Platform.OS === "web" ? "http://localhost:4000" : "http://192.168.50.86:4000";
+const RENDER_URL = "https://parkinglotapp-with-detector-server.onrender.com"; // ← 換成你的 Render 網址
+const LOCAL_URL = "http://localhost:4000";                  // 用於本地測試
+
+const getServerURL = () => {
+  // Web 版本永遠用 Render URL
+  if (Platform.OS === "web") return RENDER_URL;
+
+  // 手機（Android / iOS）判斷
+  // 如果你想用本地測試 → 用 LOCAL_URL
+  // 如果要給外國用家使用 → 直接換成 RENDER_URL
+  return RENDER_URL;
+};
+
 
 type Zone = "A" | "B" | "C";
 
