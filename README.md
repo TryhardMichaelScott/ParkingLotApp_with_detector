@@ -50,20 +50,22 @@ Join our community of developers creating universal apps.
 - [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
 - [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
 # ParkingLotApp_with_detector
-# ParkingLotApp_with_detector
 
 
-Version 3 Release Notes:
+Version 4 Release Notes:
 
-This version of the parking-lot application introduces full support for region-of-interest (ROI)–based parking space mapping.
+This release introduces a major improvement in cross-platform reliability and user experience:
 
-Parking space annotation
-Use roi_labeler.py to define and label individual parking spaces within the parking-lot image.(/server/detector/camera_samples to define parking spaces in pictures)
-The generated ROI configuration file will serve as the authoritative layout for detection.
+Resolved the iOS compatibility issue that previously prevented the application from being executed on Apple devices. The parking-lot system is now fully operational across iOS, Android, and Web without triggering runtime errors.
 
-Parking occupancy detection
-Run detector.py to perform real-time parking-spot occupancy analysis based on the labeled ROIs.
-The detector automatically sends the updated status of each spot to the backend server.
+Redesigned the user interface for optimal clarity and performance — the app now displays one parking zone at a time, reducing information overload and enhancing usability, especially on mobile devices.
+
+Added a fully automated parking session history + billing system. Every parking event (vehicle entry and exit) is now logged with:
+
+  -Timestamp of entry and departure
+  -Total parking duration
+  -Calculated parking fee based on configured billing rules
+Billing calculations are executed entirely on the backend to ensure data integrity and prevent tampering on the client side.
 
 System startup
 
