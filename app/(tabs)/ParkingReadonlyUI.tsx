@@ -15,7 +15,7 @@ const getServerURL = () => {
   } else {
     // 手機/模擬器使用區網 IP
     // ⚠️ 這邊請改成你電腦的 IP
-    return "http://192.168.50.86:4000";
+    return "http://your-server.com";
   }
 };
 
