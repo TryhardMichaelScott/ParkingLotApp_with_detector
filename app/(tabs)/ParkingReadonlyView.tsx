@@ -14,7 +14,7 @@ import io, { Socket } from "socket.io-client";
 import ParkingGridRow from "../../components/ParkingGridRow";
 
 const getServerURL = () =>
-  Platform.OS === "web" ? "http://localhost:4000" : "http://192.168.50.86:4000";
+  Platform.OS === "web" ? "http://localhost:4000" : "http://your-server.com";
 
 type Zone = "A" | "B" | "C";
 
